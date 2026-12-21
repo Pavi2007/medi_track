@@ -1,0 +1,146 @@
+
+.medicines-page {
+  padding: 40px;
+  max-width: 1100px;
+  margin: auto;
+}
+
+.medicines-page h1 {
+  color: #176b50;
+  margin-bottom: 25px;
+}
+
+.medicine-card {
+  background: #ffffff;
+  padding: 22px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  border: 1px solid #e2eee8;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s ease;
+}
+
+.medicine-card:hover {
+  transform: translateY(-3px);
+}
+
+.medicine-card h3 {
+  color: #176b50;
+  margin-bottom: 12px;
+}
+
+.medicine-card p {
+  color: #555;
+  margin: 7px 0;
+  font-size: 15px;
+}
+
+.medicines-page > p {
+  color: #666;
+  font-size: 16px;
+}
+
+
+
+.medicines-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.add-medicine-btn,
+.save-medicine-btn {
+  background: #176b50;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.add-medicine-btn:hover,
+.save-medicine-btn:hover {
+  background: #10543e;
+}
+
+.medicine-form {
+  background: white;
+  padding: 25px;
+  margin-bottom: 25px;
+  border-radius: 12px;
+  border: 1px solid #e2eee8;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.medicine-form h2 {
+  color: #176b50;
+  margin-bottom: 10px;
+}
+
+.medicine-form label {
+  font-weight: 600;
+  color: #444;
+}
+
+.medicine-form input {
+  padding: 12px;
+  border: 1px solid #d5e2dc;
+  border-radius: 7px;
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+
+.medicine-form input:focus {
+  outline: 2px solid #9acbb5;
+  border-color: #176b50;
+}
+
+.save-medicine-btn {
+  margin-top: 10px;
+}
+
+.medicine-error {
+  color: #c0392b;
+  margin-bottom: 15px;
+}
+.delete-medicine-btn {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin-top: 12px;
+}
+
+.delete-medicine-btn:hover {
+  background: #b52a37;
+}
+.edit-medicine-btn {
+  background: #2878b5;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin-top: 12px;
+  margin-right: 10px;
+}
+
+.edit-medicine-btn:hover {
+  background: #1d5e91;
+}
+.medicine-image {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #f5f8f6;
+  padding: 8px;
+  margin-bottom: 12px;
+}

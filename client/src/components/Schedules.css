@@ -1,0 +1,134 @@
+
+.schedules-page {
+  padding: 40px;
+  max-width: 1100px;
+  margin: auto;
+}
+
+.schedules-page h1 {
+  color: #176b50;
+  margin-bottom: 25px;
+}
+
+.schedule-card {
+  background: white;
+  padding: 22px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  border: 1px solid #e2eee8;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+.schedule-card h3 {
+  color: #176b50;
+  margin-bottom: 12px;
+}
+
+.schedule-card p {
+  color: #555;
+  margin: 8px 0;
+}
+
+
+.schedules-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.add-schedule-btn,
+.save-schedule-btn {
+  background: #176b50;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.add-schedule-btn:hover,
+.save-schedule-btn:hover {
+  background: #10543e;
+}
+
+.schedule-form {
+  background: white;
+  padding: 25px;
+  margin-bottom: 25px;
+  border-radius: 12px;
+  border: 1px solid #e2eee8;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.schedule-form h2 {
+  color: #176b50;
+  margin-bottom: 10px;
+}
+
+.schedule-form label {
+  font-weight: 600;
+  color: #444;
+}
+
+.schedule-form input,
+.schedule-form select {
+  padding: 12px;
+  border: 1px solid #d5e2dc;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+.days-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 10px 0;
+}
+
+.schedule-form .day-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: normal;
+}
+
+.day-option input {
+  width: 17px;
+  height: 17px;
+}
+
+.schedule-error {
+  color: #c0392b;
+  margin-bottom: 15px;
+}
+.edit-schedule-btn,
+.delete-schedule-btn {
+  padding: 9px 18px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  margin-right: 10px;
+  margin-top: 12px;
+  color: white;
+}
+
+.edit-schedule-btn {
+  background: #2878c7;
+}
+
+.delete-schedule-btn {
+  background: #d9534f;
+}
+
+.edit-schedule-btn:hover {
+  background: #1d5d9e;
+}
+
+.delete-schedule-btn:hover {
+  background: #b52b27;
+}

@@ -1,4 +1,4 @@
-
+/* ── Existing base styles (unchanged) ─────────────────────────────── */
 .auth-container {
   min-height: 80vh;
   display: flex;
@@ -56,6 +56,39 @@
   font-size: 16px;
 }
 
+/* ── New styles for the redesigned Auth ────────────────────────────── */
+
+.auth-card .password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 0;
+  color: #687c77;
+  font-size: 16px;
+  cursor: pointer;
+  width: auto;
+  height: auto;
+  box-shadow: none;
+  outline: none;
+}
+
+.auth-card .password-toggle:hover {
+  color: #159b78;
+}
+
+.auth-submit-btn {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.auth-submit-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
 .switch-auth {
   margin-top: 22px;
   text-align: center;
@@ -68,8 +101,29 @@
   cursor: pointer;
 }
 
+.switch-auth button {
+  background: none;
+  border: none;
+  color: #159b78;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.switch-auth button:focus {
+  outline: 2px solid #159b78;
+  outline-offset: 2px;
+}
+
 .auth-message {
   margin-top: 15px;
   text-align: center;
+}
+
+.auth-message.success {
   color: #159b78;
+}
+
+.auth-message.error {
+  color: #c0392b;
 }

@@ -8,6 +8,7 @@ const {
   getDoseHistory,
   updateDose,
   deleteDose,
+  deleteDoseHistory,
 } = require('../controllers/doseController');
 
 
@@ -22,6 +23,7 @@ router.get('/', authMiddleware, getDoseHistory);
 router.put('/:id', authMiddleware, updateDose);
 
 // Delete a dose
+router.delete('/history', authMiddleware, deleteDoseHistory);
 router.delete('/:id', authMiddleware, deleteDose);
 
 

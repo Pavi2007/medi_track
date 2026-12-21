@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react';
+import { formatTimeFor12Hour, to24HourTime, to12HourTime } from '../lib/scheduleTime';
 import './Schedules.css';
 
 function Schedules() {
@@ -13,7 +14,9 @@ function Schedules() {
   const [formData, setFormData] = useState({
     medicineId: '',
     daysOfWeek: [],
-    time: '',
+    hour: '',
+    minute: '',
+    period: 'AM',
     foodInstruction: 'none',
   });
 
@@ -68,7 +71,9 @@ function Schedules() {
     setFormData({
       medicineId: '',
       daysOfWeek: [],
-      time: '',
+      hour: '',
+      minute: '',
+      period: 'AM',
       foodInstruction: 'none',
     });
     setEditingId(null);
@@ -98,7 +103,7 @@ function Schedules() {
     setFormData({
       medicineId: schedule.medicineId?._id || schedule.medicineId,
       daysOfWeek: schedule.daysOfWeek,
-      time: schedule.time,
+      ...to12HourTime(schedule.time),
       foodInstruction: schedule.foodInstruction,
     });
 
@@ -118,6 +123,7 @@ function Schedules() {
 
     try {
       const token = localStorage.getItem('token');
+      const { hour, minute, period, ...scheduleFields } = formData;
 
       const response = await fetch(
         editingId
@@ -129,7 +135,10 @@ function Schedules() {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify(formData),
+          body: JSON.stringify({
+            ...scheduleFields,
+            time: to24HourTime({ hour, minute, period }),
+          }),
         }
       );
 
@@ -245,13 +254,35 @@ function Schedules() {
           </div>
 
           <label>Medicine Time</label>
-          <input
-            type="time"
-            name="time"
-            value={formData.time}
-            onChange={handleChange}
-            required
-          />
+          <div className="schedule-time-picker" role="group" aria-label="Medicine time">
+            <label className="schedule-time-field">
+              <span>Hour</span>
+              <select name="hour" value={formData.hour} onChange={handleChange} required>
+                <option value="">Hour</option>
+                {Array.from({ length: 12 }, (_, index) => {
+                  const hour = String(index + 1).padStart(2, '0');
+                  return <option key={hour} value={hour}>{hour}</option>;
+                })}
+              </select>
+            </label>
+            <label className="schedule-time-field">
+              <span>Minute</span>
+              <select name="minute" value={formData.minute} onChange={handleChange} required>
+                <option value="">Minute</option>
+                {Array.from({ length: 60 }, (_, index) => {
+                  const minute = String(index).padStart(2, '0');
+                  return <option key={minute} value={minute}>{minute}</option>;
+                })}
+              </select>
+            </label>
+            <label className="schedule-time-field">
+              <span>AM/PM</span>
+              <select name="period" value={formData.period} onChange={handleChange} required>
+                <option value="AM">AM</option>
+                <option value="PM">PM</option>
+              </select>
+            </label>
+          </div>
 
           <label>Food Instruction</label>
           <select
@@ -279,7 +310,7 @@ function Schedules() {
         schedules.map((schedule) => (
           <div className="schedule-card" key={schedule._id}>
             <h3>{schedule.medicineId?.name || 'Medicine'}</h3>
-            <p>Time: {schedule.time}</p>
+            <p>Time: {formatTimeFor12Hour(schedule.time)}</p>
             <p>Days: {schedule.daysOfWeek?.join(', ')}</p>
             <p>Food instruction: {schedule.foodInstruction}</p>
 

@@ -35,6 +35,54 @@
   font-size: 15px;
 }
 
+.medicine-stock-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 14px 0;
+  padding: 12px 14px;
+  background: #f5faf7;
+  border: 1px solid #e3eee7;
+  border-radius: 10px;
+}
+
+.medicine-card .medicine-stock-panel p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.medicine-stock-remaining {
+  color: #137b56 !important;
+  font-weight: 700;
+}
+
+.medicine-stock-unavailable {
+  color: #718078 !important;
+}
+
+.medicine-stock-warning {
+  padding: 7px 9px;
+  border-radius: 7px;
+  font-size: 12px !important;
+  font-weight: 600;
+}
+
+.medicine-stock-warning.low-stock {
+  color: #805d13 !important;
+  background: #fff7e2;
+}
+
+.medicine-stock-warning.expired {
+  color: #983f3f !important;
+  background: #fff0ee;
+}
+
+.medicine-stock-warning.expiring {
+  color: #8a6413 !important;
+  background: #fff7e2;
+}
+
 .medicines-page > p {
   color: #666;
   font-size: 16px;
@@ -143,4 +191,19 @@
   background: #f5f8f6;
   padding: 8px;
   margin-bottom: 12px;
+}
+
+@media (max-width: 600px) {
+  .medicines-page {
+    padding: 26px 18px;
+  }
+
+  .medicines-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .medicine-card {
+    padding: 18px;
+  }
 }

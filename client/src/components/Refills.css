@@ -1,0 +1,483 @@
+.refills-page {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: 34px 40px;
+  color: #203d33;
+}
+
+.refills-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.refills-eyebrow {
+  margin-bottom: 8px;
+  color: #14835e;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+}
+
+.refills-heading h1 {
+  margin-bottom: 8px;
+  color: #173a32;
+  font-size: 30px;
+  letter-spacing: -0.035em;
+}
+
+.refills-heading p:last-child,
+.refill-section-heading p {
+  color: #74837b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.refill-primary-button,
+.refill-secondary-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 15px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.refill-primary-button {
+  color: #fff;
+  background: #13835e;
+}
+
+.refill-primary-button:hover:not(:disabled) {
+  background: #0e6f4f;
+}
+
+.refill-secondary-button {
+  color: #52665a;
+  background: #fff;
+  border-color: #dce8e0;
+}
+
+.refill-secondary-button:hover:not(:disabled) {
+  background: #f3f8f5;
+}
+
+.refill-primary-button:disabled,
+.refill-secondary-button:disabled,
+.refill-record-actions button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.refill-overview {
+  display: grid;
+  grid-template-columns: minmax(190px, 0.7fr) minmax(0, 2fr);
+  gap: 15px;
+}
+
+.refill-total-card,
+.refill-recent-card,
+.refill-form-panel,
+.refill-history-item,
+.refill-empty-state {
+  background: #fff;
+  border: 1px solid #e3ece6;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(27, 62, 45, 0.04);
+}
+
+.refill-total-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 110px;
+  padding: 20px;
+}
+
+.refill-total-icon,
+.refill-medicine-icon {
+  display: grid;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  color: #14835e;
+  background: #eaf6ef;
+  border-radius: 12px;
+  font-size: 22px;
+}
+
+.refill-total-card p {
+  margin-bottom: 5px;
+  color: #74837b;
+  font-size: 12px;
+}
+
+.refill-total-card strong {
+  color: #173a32;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.refill-recent-card {
+  min-width: 0;
+  padding: 17px 19px;
+}
+
+.refill-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.refill-section-heading h2 {
+  margin-bottom: 5px;
+  color: #203d33;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.recent-refill-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 13px;
+}
+
+.recent-refill-item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  background: #f7faf8;
+  border: 1px solid #edf2ee;
+  border-radius: 9px;
+}
+
+.recent-refill-item > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.recent-refill-item strong {
+  overflow: hidden;
+  color: #304b3e;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-refill-item span {
+  color: #86948c;
+  font-size: 10px;
+}
+
+.recent-refill-item .recent-refill-quantity {
+  flex: 0 0 auto;
+  color: #157b58;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.refill-inline-empty {
+  margin-top: 12px;
+  color: #7d8b83;
+  font-size: 12px;
+}
+
+.refill-form-panel {
+  margin-top: 20px;
+  padding: 22px;
+}
+
+.refill-form-panel > .refill-section-heading {
+  margin-bottom: 18px;
+}
+
+.refill-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+}
+
+.refill-form label {
+  align-self: end;
+  color: #52665a;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.refill-form input,
+.refill-form select {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 11px;
+  color: #29443a;
+  background: #fff;
+  border: 1px solid #dce8e0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+}
+
+.refill-form input:focus,
+.refill-form select:focus {
+  border-color: #15936a;
+  outline: 3px solid rgba(21, 147, 106, 0.12);
+}
+
+.refill-form select,
+.refill-medicine-readonly,
+.refill-stock-note {
+  grid-column: 1 / -1;
+}
+
+.refill-medicine-readonly {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 40px;
+  justify-content: center;
+  padding: 8px 11px;
+  color: #40564b;
+  background: #f7faf8;
+  border: 1px solid #e4ede7;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.refill-medicine-readonly small {
+  color: #829088;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.refill-stock-note {
+  margin-top: 2px;
+  padding: 10px 12px;
+  color: #50705f;
+  background: #eef7f1;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.refill-form-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 4px;
+}
+
+.refill-history-section {
+  margin-top: 34px;
+}
+
+.refill-history-section > .refill-section-heading {
+  margin-bottom: 14px;
+}
+
+.refill-history-count {
+  display: grid;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  color: #137b5d;
+  background: #eaf6ef;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.refill-history-list {
+  display: grid;
+  gap: 11px;
+}
+
+.refill-history-item {
+  display: grid;
+  grid-template-columns: minmax(170px, 1.25fr) repeat(3, minmax(100px, 0.8fr)) auto;
+  align-items: center;
+  gap: 15px;
+  padding: 16px;
+}
+
+.refill-medicine {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 11px;
+}
+
+.refill-medicine > div {
+  min-width: 0;
+}
+
+.refill-medicine h3 {
+  overflow: hidden;
+  margin-bottom: 4px;
+  color: #29443a;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.refill-medicine p {
+  color: #7d8b83;
+  font-size: 11px;
+}
+
+.refill-history-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.refill-history-detail span {
+  color: #89968f;
+  font-size: 10px;
+}
+
+.refill-history-detail strong {
+  color: #40564b;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.refill-record-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.refill-record-actions button {
+  min-height: 32px;
+  padding: 6px 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.refill-edit-button {
+  color: #147956;
+  background: #edf7f0;
+}
+
+.refill-delete-button {
+  color: #9b4545;
+  background: #fff2f0;
+}
+
+.refill-empty-state {
+  padding: 19px;
+  color: #73827a;
+  font-size: 13px;
+}
+
+.refill-alert {
+  margin-bottom: 16px;
+  padding: 12px 15px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.refill-alert.error {
+  color: #963f3f;
+  background: #fff1ef;
+  border-color: #f1d5d1;
+}
+
+.refill-alert.success {
+  color: #13754f;
+  background: #eaf6ef;
+  border-color: #d6ebde;
+}
+
+@media (max-width: 1000px) {
+  .refill-history-item {
+    grid-template-columns: minmax(170px, 1fr) repeat(2, minmax(100px, 0.8fr));
+  }
+
+  .refill-record-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 680px) {
+  .refills-page {
+    padding: 25px 18px;
+  }
+
+  .refills-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .refills-heading h1 {
+    font-size: 26px;
+  }
+
+  .refill-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .refill-total-card {
+    min-height: 88px;
+  }
+
+  .recent-refill-list {
+    grid-template-columns: 1fr;
+  }
+
+  .refill-form-panel {
+    padding: 17px;
+  }
+
+  .refill-form {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .refill-form label:not(:first-child) {
+    margin-top: 5px;
+  }
+
+  .refill-form-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .refill-history-item {
+    grid-template-columns: 1fr 1fr;
+    gap: 13px;
+  }
+
+  .refill-medicine {
+    grid-column: 1 / -1;
+  }
+
+  .refill-record-actions {
+    grid-column: 1 / -1;
+  }
+}

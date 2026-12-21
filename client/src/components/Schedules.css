@@ -83,6 +83,38 @@
   font-size: 15px;
 }
 
+.schedule-time-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, 480px);
+}
+
+.schedule-form .schedule-time-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  color: #176b50;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.schedule-time-field select {
+  width: 100%;
+  min-height: 46px;
+  color: #23483a;
+  background: #fff;
+  border: 1px solid #cfe0d6;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.schedule-time-field select:focus {
+  border-color: #16835d;
+  outline: 3px solid rgba(22, 131, 93, 0.14);
+}
+
 .days-list {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -131,4 +163,23 @@
 
 .delete-schedule-btn:hover {
   background: #b52b27;
+}
+
+@media (max-width: 420px) {
+  .schedules-page {
+    padding: 24px 16px;
+  }
+
+  .schedule-form {
+    padding: 18px;
+  }
+
+  .schedule-time-picker {
+    gap: 8px;
+  }
+
+  .schedule-time-field select {
+    padding: 10px 8px;
+    font-size: 14px;
+  }
 }

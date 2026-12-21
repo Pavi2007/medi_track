@@ -8,6 +8,9 @@ const scheduleRoutes = require('./routes/scheduleRoutes');
 const doseRoutes = require('./routes/doseRoutes');
 const stockRoutes = require('./routes/stockRoutes');
 const refillRoutes = require('./routes/refillRoutes');
+const assistantRoutes = require('./routes/assistantRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
+const { startNotificationWorker } = require('./workers/notificationWorker');
 
 // Load environment variables
 dotenv.config();
@@ -24,9 +27,15 @@ app.use('/api/v1/schedules', scheduleRoutes);
 app.use('/api/v1/doses', doseRoutes);
 app.use('/api/v1/stock', stockRoutes);
 app.use('/api/v1/refills', refillRoutes);
+app.use('/api/v1/assistant', assistantRoutes);
+app.use('/api/v1/notifications', notificationRoutes);
 
 // Connect MongoDB
-connectDB();
+connectDB()
+  .then(() => startNotificationWorker())
+  .catch((error) => {
+    console.error(`Notification worker startup error: ${error.message}`);
+  });
 
 // Test API
 app.get('/api/health', (req, res) => {

@@ -1,5 +1,5 @@
-
 import { useState } from 'react';
+import { apiRequest } from '../lib/api';
 import './Auth.css';
 
 function Auth({ onLoginSuccess }) {
@@ -7,8 +7,13 @@ function Auth({ onLoginSuccess }) {
   const [formData, setFormData] = useState({
     email: '',
     password: '',
+    confirmPassword: '',
   });
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [message, setMessage] = useState('');
+  const [messageType, setMessageType] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -19,50 +24,96 @@ function Auth({ onLoginSuccess }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setMessage('Please wait...');
+    setMessage('');
+    setMessageType('');
+
+    // Validation
+    if (!formData.email.trim()) {
+      setMessage('Email is required.');
+      setMessageType('error');
+      return;
+    }
+    if (!formData.password.trim()) {
+      setMessage('Password is required.');
+      setMessageType('error');
+      return;
+    }
+    if (formData.password.length < 6) {
+      setMessage('Password must be at least 6 characters.');
+      setMessageType('error');
+      return;
+    }
+    if (!isLogin) {
+      if (!formData.confirmPassword.trim()) {
+        setMessage('Please confirm your password.');
+        setMessageType('error');
+        return;
+      }
+      if (formData.password !== formData.confirmPassword) {
+        setMessage('Passwords do not match.');
+        setMessageType('error');
+        return;
+      }
+    }
+
+    setLoading(true);
+    const endpoint = isLogin ? '/auth/login' : '/auth/register';
 
     try {
-      const endpoint = isLogin
-        ? '/api/v1/auth/login'
-        : '/api/v1/auth/register';
-
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
+      const result = await apiRequest('POST', endpoint, {
+        email: formData.email,
+        password: formData.password,
       });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Something went wrong');
+      if (result.error) {
+        setMessage(result.error);
+        setMessageType('error');
+        setLoading(false);
+        return;
       }
+
+      const data = result.data;
 
       if (isLogin) {
+        if (!data.token || !data.user) {
+          setMessage('Unexpected login response.');
+          setMessageType('error');
+          setLoading(false);
+          return;
+        }
         localStorage.setItem('token', data.token);
         onLoginSuccess(data.user);
-        } else {
+      } else {
         setMessage('Registration successful! Please login.');
+        setMessageType('success');
         setIsLogin(true);
+        setFormData({ email: '', password: '', confirmPassword: '' });
       }
     } catch (error) {
-      setMessage(error.message);
+      setMessage(error.message || 'Something went wrong.');
+      setMessageType('error');
+    } finally {
+      setLoading(false);
     }
   };
+
+  const togglePasswordVisibility = () => setShowPassword(!showPassword);
+  const toggleConfirmPasswordVisibility = () =>
+    setShowConfirmPassword(!showConfirmPassword);
 
   return (
     <div className="auth-container">
       <div className="auth-card">
-        <h2>{isLogin ? 'Welcome Back!' : 'Create Account'}</h2>
-        <p>
-          {isLogin
-            ? 'Login to manage your medicines'
-            : 'Join MediTrack AI today'}
-        </p>
+        <div className="auth-header">
+          <h2>{isLogin ? 'Welcome Back!' : 'Create Account'}</h2>
+          <p>
+            {isLogin
+              ? 'Login to manage your medicines'
+              : 'Join MediTrack AI today'}
+          </p>
+        </div>
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
           <label>Email Address</label>
           <input
             type="email"
@@ -71,36 +122,86 @@ function Auth({ onLoginSuccess }) {
             value={formData.email}
             onChange={handleChange}
             required
+            disabled={loading}
           />
 
           <label>Password</label>
-          <input
-            type="password"
-            name="password"
-            placeholder="Enter your password"
-            value={formData.password}
-            onChange={handleChange}
-            required
-          />
+          <div className="password-input-wrapper">
+            <input
+              type={showPassword ? 'text' : 'password'}
+              name="password"
+              placeholder="Enter your password"
+              value={formData.password}
+              onChange={handleChange}
+              required
+              disabled={loading}
+            />
+            <button
+              type="button"
+              className="password-toggle"
+              onClick={togglePasswordVisibility}
+              disabled={loading}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+            >
+              {showPassword ? '🙈' : '👁️'}
+            </button>
+          </div>
 
-          <button type="submit">
-            {isLogin ? 'Login' : 'Register'}
+          {!isLogin && (
+            <>
+              <label>Confirm Password</label>
+              <div className="password-input-wrapper">
+                <input
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  name="confirmPassword"
+                  placeholder="Confirm your password"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  required
+                  disabled={loading}
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={toggleConfirmPasswordVisibility}
+                  disabled={loading}
+                  aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showConfirmPassword ? '🙈' : '👁️'}
+                </button>
+              </div>
+            </>
+          )}
+
+          <button
+            type="submit"
+            className="auth-submit-btn"
+            disabled={loading}
+          >
+            {loading ? 'Please wait...' : isLogin ? 'Login' : 'Register'}
           </button>
         </form>
 
         <p className="switch-auth">
           {isLogin ? "Don't have an account?" : 'Already registered?'}
-          <span
+          <button
+            className="switch-auth-button"
+            type="button"
             onClick={() => {
               setIsLogin(!isLogin);
               setMessage('');
+              setMessageType('');
             }}
           >
             {isLogin ? ' Register' : ' Login'}
-          </span>
+          </button>
         </p>
 
-        {message && <p className="auth-message">{message}</p>}
+        {message && (
+          <p className={`auth-message ${messageType === 'success' ? 'success' : 'error'}`}>
+            {message}
+          </p>
+        )}
       </div>
     </div>
   );

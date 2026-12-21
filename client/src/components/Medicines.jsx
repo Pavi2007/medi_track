@@ -1,9 +1,11 @@
 
 import { useEffect, useState } from 'react';
+import { apiRequest } from '../lib/api';
 import './Medicines.css';
 
 function Medicines() {
   const [medicines, setMedicines] = useState([]);
+  const [stockOverview, setStockOverview] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showForm, setShowForm] = useState(false);
@@ -18,32 +20,44 @@ function Medicines() {
     treatmentEndDate: '',
   });
 
-  const fetchMedicines = async () => {
+  const fetchMedicineData = async () => {
+    setError('');
+
     try {
-      const token = localStorage.getItem('token');
+      const [medicineResult, stockResult] = await Promise.all([
+        apiRequest('GET', '/medicines'),
+        apiRequest('GET', '/stock'),
+      ]);
+      const errors = [];
 
-      const response = await fetch('/api/v1/medicines', {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Unable to fetch medicines');
+      if (medicineResult.error) {
+        errors.push(`Medicines: ${medicineResult.error}`);
+      } else if (!Array.isArray(medicineResult.data?.medicines)) {
+        errors.push('The medicines response was invalid.');
+      } else {
+        setMedicines(medicineResult.data.medicines);
       }
 
-      setMedicines(data.medicines || []);
+      if (stockResult.error) {
+        errors.push(`Stock: ${stockResult.error}`);
+      } else if (!Array.isArray(stockResult.data?.stock)) {
+        errors.push('The stock response was invalid.');
+      } else {
+        setStockOverview(stockResult.data.stock);
+      }
+
+      if (errors.length > 0) {
+        setError(errors.join(' '));
+      }
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'Unable to fetch medicines and stock.');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchMedicines();
+    fetchMedicineData();
   }, []);
 
   const handleChange = (e) => {
@@ -92,7 +106,7 @@ function Medicines() {
 
       setShowForm(false);
       setLoading(true);
-      await fetchMedicines();
+      await fetchMedicineData();
     } catch (err) {
       setError(err.message);
     }
@@ -103,6 +117,8 @@ function Medicines() {
   );
 
   if (!confirmDelete) return;
+
+  setError('');
 
   try {
     const token = localStorage.getItem('token');
@@ -124,6 +140,9 @@ function Medicines() {
       previousMedicines.filter(
         (medicine) => medicine._id !== medicineId
       )
+    );
+    setStockOverview((previousStock) =>
+      previousStock.filter((stock) => stock.medicineId !== medicineId)
     );
 
     alert('Medicine deleted successfully!');
@@ -199,7 +218,7 @@ const handleUpdateMedicine = async (e) => {
     });
 
     setLoading(true);
-    await fetchMedicines();
+    await fetchMedicineData();
   } catch (err) {
     setError(err.message);
   }
@@ -302,42 +321,82 @@ const handleUpdateMedicine = async (e) => {
       {loading ? (
         <p>Loading medicines...</p>
       ) : medicines.length === 0 ? (
-        <p>No medicines added yet.</p>
+        error ? null : <p>No medicines added yet.</p>
       ) : (
-        medicines.map((medicine) => (
-          <div key={medicine._id} className="medicine-card">
+        medicines.map((medicine) => {
+          const stock = stockOverview.find(
+            (item) => item.medicineId === medicine._id
+          );
+          const expiryWarning = stock?.isExpired
+            ? 'Expired'
+            : stock?.isExpiringSoon
+              ? stock.daysUntilExpiry === 0
+                ? 'Expires today'
+                : typeof stock.daysUntilExpiry === 'number'
+                  ? `Expires in ${stock.daysUntilExpiry} day${stock.daysUntilExpiry === 1 ? '' : 's'}`
+                  : 'Expiring soon'
+              : '';
 
-  {medicine.imageUrl && (
-    <img
-      src={medicine.imageUrl}
-      alt={medicine.name}
-      className="medicine-image"
-    />
-  )}
+          return (
+            <div key={medicine._id} className="medicine-card">
 
-  <h3>{medicine.name}</h3>
-            <p>Dosage: {medicine.dosage}</p>
-            <p>Quantity: {medicine.quantity}</p>
-            <p>
-              Expiry Date:{' '}
-              {medicine.expiryDate
-                ? new Date(medicine.expiryDate).toLocaleDateString()
-                : 'Not provided'}
-            </p>
-            <button
-  className="edit-medicine-btn"
-  onClick={() => handleEditMedicine(medicine)}
->
-  Edit Medicine
-</button>
-            <button
-  className="delete-medicine-btn"
-  onClick={() => handleDeleteMedicine(medicine._id)}
->
-  Delete Medicine
-</button>
-          </div>
-        ))
+              {medicine.imageUrl && (
+                <img
+                  src={medicine.imageUrl}
+                  alt={medicine.name}
+                  className="medicine-image"
+                />
+              )}
+
+              <h3>{medicine.name}</h3>
+              <p>Dosage: {medicine.dosage}</p>
+              <p>Initial quantity: {medicine.quantity} tablets</p>
+              <div className="medicine-stock-panel">
+                {typeof stock?.remainingStock === 'number' ? (
+                  <p className="medicine-stock-remaining">
+                    {stock.remainingStock} tablets remaining
+                  </p>
+                ) : (
+                  <p className="medicine-stock-unavailable">
+                    Current stock unavailable
+                  </p>
+                )}
+                {stock?.isLowStock && (
+                  <p className="medicine-stock-warning low-stock">
+                    Low stock — threshold: {stock.lowStockThreshold} tablets
+                  </p>
+                )}
+                {expiryWarning && (
+                  <p
+                    className={`medicine-stock-warning ${
+                      stock.isExpired ? 'expired' : 'expiring'
+                    }`}
+                  >
+                    {expiryWarning}
+                  </p>
+                )}
+              </div>
+              <p>
+                Expiry Date:{' '}
+                {medicine.expiryDate
+                  ? new Date(medicine.expiryDate).toLocaleDateString()
+                  : 'Not provided'}
+              </p>
+              <button
+                className="edit-medicine-btn"
+                onClick={() => handleEditMedicine(medicine)}
+              >
+                Edit Medicine
+              </button>
+              <button
+                className="delete-medicine-btn"
+                onClick={() => handleDeleteMedicine(medicine._id)}
+              >
+                Delete Medicine
+              </button>
+            </div>
+          );
+        })
       )}
     </div>
   );

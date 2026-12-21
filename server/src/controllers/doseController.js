@@ -2,6 +2,75 @@
 const DoseLog = require('../models/DoseLog');
 const Medicine = require('../models/Medicine');
 const Schedule = require('../models/Schedule');
+const NotificationPreference = require('../models/NotificationPreference');
+
+const getLocalDateTime = (date, timeZone) => {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    weekday: 'long',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date);
+  const values = Object.fromEntries(
+    parts
+      .filter((part) => part.type !== 'literal')
+      .map(({ type, value }) => [type, value])
+  );
+
+  return {
+    date: `${values.year}-${values.month}-${values.day}`,
+    time: `${values.hour}:${values.minute}`,
+    weekday: values.weekday.toLowerCase(),
+  };
+};
+
+const getScheduledDateKey = (scheduledDate, timeZone) => {
+  if (typeof scheduledDate !== 'string' || Number.isNaN(Date.parse(scheduledDate))) {
+    return null;
+  }
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(scheduledDate)) {
+    const date = new Date(`${scheduledDate}T00:00:00.000Z`);
+    if (Number.isNaN(date.getTime())) return null;
+    return date.toISOString().slice(0, 10) === scheduledDate
+      ? scheduledDate
+      : null;
+  }
+
+  return getLocalDateTime(new Date(scheduledDate), timeZone).date;
+};
+
+const getDoseTimeRestriction = (
+  scheduledDate,
+  scheduledTime,
+  now,
+  timeZone
+) => {
+  const current = getLocalDateTime(now, timeZone);
+  if (scheduledDate > current.date) return 'future_date';
+  if (scheduledDate === current.date && scheduledTime > current.time) {
+    return 'before_scheduled_time';
+  }
+  return null;
+};
+
+const getHistoricalDoseClearFilter = (
+  userId,
+  timeZone,
+  now = new Date()
+) => {
+  const { date } = getLocalDateTime(now, timeZone);
+  return {
+    userId,
+    scheduledDate: {
+      $lt: new Date(`${date}T00:00:00.000Z`),
+    },
+  };
+};
 
 // Record a dose
 const recordDose = async (req, res) => {
@@ -84,10 +153,38 @@ const recordDose = async (req, res) => {
       });
     }
 
-    const doseDate = new Date(scheduledDate);
+    const preferences = await NotificationPreference.findOne({
+      userId: req.user.userId,
+    });
+    const timeZone = preferences?.timeZone || 'UTC';
+    const scheduledDateKey = getScheduledDateKey(scheduledDate, timeZone);
+    if (!scheduledDateKey) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a valid scheduled date',
+      });
+    }
 
-    // Store the date consistently at midnight UTC
-    doseDate.setUTCHours(0, 0, 0, 0);
+    const restriction = getDoseTimeRestriction(
+      scheduledDateKey,
+      schedule.time,
+      new Date(),
+      timeZone
+    );
+    if (restriction === 'future_date') {
+      return res.status(400).json({
+        success: false,
+        message: 'Future dose dates cannot be recorded',
+      });
+    }
+    if (restriction === 'before_scheduled_time') {
+      return res.status(400).json({
+        success: false,
+        message: 'This dose is not available until its scheduled time',
+      });
+    }
+
+    const doseDate = new Date(`${scheduledDateKey}T00:00:00.000Z`);
 
     // Create dose record
     const dose = await DoseLog.create({
@@ -274,10 +371,42 @@ const deleteDose = async (req, res) => {
   }
 };
 
+const deleteDoseHistory = async (req, res) => {
+  try {
+    const preferences = await NotificationPreference.findOne({
+      userId: req.user.userId,
+    });
+    const filter = getHistoricalDoseClearFilter(
+      req.user.userId,
+      preferences?.timeZone || 'UTC'
+    );
+    const result = await DoseLog.deleteMany({
+      ...filter,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Historical dose history cleared successfully',
+      deletedCount: result.deletedCount,
+    });
+  } catch (error) {
+    console.error('Clear dose history error:', error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Unable to clear dose history',
+    });
+  }
+};
+
 
 module.exports = {
   recordDose,
   getDoseHistory,
   updateDose,
   deleteDose,
+  deleteDoseHistory,
+  getDoseTimeRestriction,
+  getHistoricalDoseClearFilter,
+  getScheduledDateKey,
 };
